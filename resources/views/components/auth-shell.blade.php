@@ -1,0 +1,2 @@
+@props(['title'])
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ $title }}</title>@vite(['resources/css/app.css','resources/js/app.js'])</head><body class="flex min-h-screen items-center justify-center bg-[#f5f7fb] px-4 py-10 font-sans text-slate-800"><main class="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-7 shadow-xl shadow-slate-200/60 sm:p-9">{{ $slot }}</main></body></html>

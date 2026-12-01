@@ -1,11 +1,46 @@
+@import '@fontsource/vazirmatn/400.css';
+@import '@fontsource/vazirmatn/500.css';
+@import '@fontsource/vazirmatn/600.css';
+@import '@fontsource/vazirmatn/700.css';
+@import '@fontsource/vazirmatn/800.css';
 @import 'tailwindcss';
-
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-}
+@theme { --font-sans: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif; }
+
+* { font-family: 'Vazirmatn', sans-serif; }
+button, a, input, select, textarea { transition: all .18s ease; }
+.form-input { @apply block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-normal text-slate-700 outline-none placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10; }
+.filter-input { @apply min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-medium text-slate-600 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/10; }
+.btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-indigo-200 hover:bg-indigo-700 active:scale-[.98] disabled:cursor-wait disabled:opacity-60; }
+.btn-secondary { @apply inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50; }
+.stat-card { @apply rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-200/30 sm:p-5; }
+.stat-icon { @apply flex h-8 w-8 items-center justify-center rounded-xl; }
+.side-filter { @apply flex w-full items-center gap-3 rounded-lg px-3 py-2 text-right text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800; }
+.side-filter i { @apply h-2 w-2 rounded-full; }
+.status-count { @apply inline-flex min-w-6 items-center justify-center rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500; }
+.status-pill { @apply inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold; }
+.status-todo { @apply bg-slate-100 text-slate-600; }
+.status-in_progress { @apply bg-blue-50 text-blue-700; }
+.status-review { @apply bg-amber-50 text-amber-700; }
+.status-done { @apply bg-emerald-50 text-emerald-700; }
+.status-blocked { @apply bg-rose-50 text-rose-700; }
+.modal-backdrop { @apply fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/35 p-3 backdrop-blur-[2px] sm:p-6; overscroll-behavior: contain; }
+.modal-card { @apply flex max-h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 sm:max-h-[calc(100dvh-3rem)]; }
+body:has(.modal-backdrop) { overflow: hidden; }
+.image-preview-dialog { @apply fixed inset-0 m-0 flex-col items-center justify-center border-0 bg-slate-950/90 p-4 text-white sm:p-8; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; }
+.image-preview-dialog[open] { display: flex; }
+.image-preview-dialog::backdrop { background: rgb(2 6 23 / 90%); backdrop-filter: blur(2px); }
+.lightbox-image { @apply max-w-[min(100%,90rem)] rounded-xl object-contain shadow-2xl; max-height: calc(100vh - 7rem); max-height: calc(100dvh - 7rem); }
+.lightbox-close { @apply absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-3xl leading-none text-white hover:bg-white/25; }
+.lightbox-hint { @apply mt-4 text-xs text-white/70; }
+.close-btn { @apply flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-xl leading-none text-slate-500 hover:bg-slate-200; }
+.voice-button { @apply mt-2 inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-[10px] font-bold text-indigo-700 hover:bg-indigo-100; }
+.voice-button.is-listening { @apply animate-pulse bg-rose-50 text-rose-700; }
+.copy-toast { @apply fixed bottom-5 left-1/2 z-[70] -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-3 text-xs font-bold text-white shadow-xl; }
+.jalali-calendar-panel { position: fixed; z-index: 80; width: min(19rem, calc(100vw - 1rem)); max-height: min(80vh, 30rem); max-height: min(80dvh, 30rem); overflow-y: auto; overscroll-behavior: contain; }
+
+.status-accepted { @apply bg-emerald-100 text-emerald-800; }

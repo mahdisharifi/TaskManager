@@ -1,59 +1,94 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# میزکار — CRM مدیریت تسک
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+یک CRM سبک و فارسی برای هماهنگی کارفرما و برنامه‌نویس، ساخته‌شده با Laravel 12، Livewire 3 و Tailwind CSS 4.
 
-## About Laravel
+## امکانات
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- ثبت‌نام و ورود با نقش کارفرما یا برنامه‌نویس
+- ساخت تسک توسط کارفرما با توضیحات، اولویت، سررسید، مسئول اجرا، تصویر، لینک و چک‌لیست
+- امکان ساخت تسک آزاد؛ برنامه‌نویس فقط تسک‌های خودش و آزاد را می‌بیند، با قبول تسک آن برای دیگر برنامه‌نویس‌ها مخفی می‌شود و واگذاری یا آزادسازی در تاریخچه می‌ماند.
+- به‌روزرسانی وضعیت و ثبت پیام از طرف هر دو نقش، همراه با تاریخچه فعالیت
+- جستجو در عنوان، توضیحات و پیام‌های تسک
+- فیلتر بر اساس وضعیت، اولویت، مسئول و بازه سررسید
+- مرتب‌سازی و صفحه‌بندی، کارت‌های آمار و نمایش تسک‌های عقب‌افتاده
+- پنل مدیریت کاربران برای مدیر سیستم: جستجو، ساخت و ویرایش حساب، تغییر نقش، بازنشانی رمز عبور، فعال‌سازی و غیرفعال‌سازی
+- حفاظت از تاریخچه: حساب دارای سابقهٔ تسک یا فعالیت حذف نمی‌شود و می‌توان آن را غیرفعال کرد
+- رابط راست‌چین فارسی و تنظیم منطقه زمانی تهران
+- تاریخ‌های شمسی در فرم‌ها، فیلترها، جدول‌ها و تاریخچهٔ فعالیت؛ تاریخ در پایگاه داده به قالب استاندارد میلادی ذخیره می‌شود.
+- فونت فارسی، آیکن‌ها و کدهای فرانت‌اند به‌صورت محلی build می‌شوند و اجرای سایت به CDN وابسته نیست.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## راه‌اندازی
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+نیازمندی‌ها: PHP 8.2 یا جدیدتر، Composer، Node.js و npm.
 
-## Learning Laravel
+```bash
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate
+npm install
+npm run build
+php artisan storage:link
+php artisan serve
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+سپس آدرس `http://127.0.0.1:8000` را باز کنید. دیتابیس پیش‌فرض MySQL است. برای ساخت حساب‌های نمونه اجرا کنید: `php artisan db:seed`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- مدیر: `admin@example.com` / `password` — پنل کاربران در `/users`
+- کارفرما: `employer@example.com` / `password`
+- برنامه‌نویس: `developer@example.com` / `password`
 
-## Laravel Sponsors
+پس از ورود مدیر، از منوی کناری «مدیریت کاربران» را باز کنید. برای محیط واقعی، رمزهای نمونه را تغییر دهید و ثبت‌نام عمومی را متناسب با سیاست دسترسی محدود کنید.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+برای توسعه فرانت‌اند، `npm run dev` را در یک ترمینال و `php artisan serve` را در ترمینال دیگر اجرا کنید.
 
-### Premium Partners
+### PHP CLI در cPanel
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+نسخهٔ PHP سایت و نسخهٔ PHP خط فرمان ممکن است متفاوت باشند. در cPanel، مسیر `/usr/local/bin/lsphp` می‌تواند PHP متفاوتی از دامنهٔ `ea-php82` اجرا کند. پنل فرمان‌ها در صورت وجود، خودکار `/usr/local/bin/ea-php82` را انتخاب می‌کند؛ برای مسیرهای دیگر می‌توان آن را در `.env` تنظیم کرد. ابتدا نسخه و سلامت PHP CLI میزبان را بررسی کنید:
 
-## Contributing
+```bash
+/usr/local/bin/ea-php82 -r 'echo PHP_VERSION, PHP_EOL;'
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+اگر خروجی نسخهٔ 8.2 یا بالاتر بود، مسیر PHP خط فرمان را در `.env` مشخص کنید تا اجرای فرمان‌های پنل مدیریت هم از همان نسخه استفاده کند:
 
-## Code of Conduct
+```dotenv
+ARTISAN_PHP_BINARY=/usr/local/bin/ea-php82
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+سپس کش تنظیمات را با همان PHP پاک کنید:
 
-## Security Vulnerabilities
+```bash
+/usr/local/bin/ea-php82 artisan config:clear
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+اگر اجرای PHP 8.2 پیام خطای ionCube می‌دهد، تنظیم Loader نسخهٔ PHP خط فرمان در cPanel/هاست ناسازگار است و باید پشتیبانی هاست آن را اصلاح کند. `platform_check.php` را غیرفعال نکنید و از `--ignore-platform-reqs` استفاده نکنید؛ این کنترل جلوی اجرای ناپایدار برنامه با نسخهٔ PHP نامناسب را می‌گیرد.
 
-## License
+## قواعد توسعه و بازبینی
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- در صفحات برنامه هیچ فایل اجرایی یا نمایشی را از CDN یا دامنهٔ بیرونی بارگذاری نکنید؛ این قاعده شامل فونت، آیکن، CSS، JavaScript و کتابخانه‌ها است. وابستگی‌های فرانت‌اند را با npm نصب و با Vite بسته‌بندی کنید.
+- برای آیکن‌ها از SVG درون‌خطی یا فایل محلی استفاده کنید. برای فونت و تصویر نیز فایل را داخل پروژه نگه دارید و از راه `@vite` ارائه کنید.
+- پیش از تحویل، `npm run build` را اجرا و کدهای Blade و CSS/JS را برای درخواست‌های asset خارجی بررسی کنید. لینک‌های بیرونیِ واردشده به‌عنوان دادهٔ خود تسک، وابستگی اجرایی پروژه محسوب نمی‌شوند.
+- تاریخ جدید در رابط کاربری باید با انتخابگر شمسی `x-jalali-date-picker` دریافت یا با `x-jalali-date` نمایش داده شود. مقدارهای فیلتر و تاریخ در پایگاه داده همچنان ISO میلادی (`YYYY-MM-DD`) هستند تا مرتب‌سازی و پرس‌وجوی SQL دقیق بماند.
+
+## آماده‌سازی محلی با Windows و XAMPP
+
+Apache و MySQL را در XAMPP Control Panel روشن کنید، سپس در PowerShell از پوشهٔ پروژه اجرا کنید:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy-xampp.ps1
+```
+
+در صورت نصب XAMPP در مسیر دیگری، مسیر را بدهید:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy-xampp.ps1 -XamppRoot 'D:\xampp'
+```
+
+اسکریپت وابستگی‌ها را نصب می‌کند، assetها را build می‌کند، migrationهای MySQL و لینک storage را اجرا می‌کند و فایل `deploy/xampp-vhost.conf` می‌سازد. برای دسترسی با `http://taskmanager.local/`، محتوای آن را به `apache/conf/extra/httpd-vhosts.conf` اضافه و این خط را با دسترسی Administrator به انتهای فایل `C:\Windows\System32\drivers\etc\hosts` اضافه کنید:
+
+```text
+127.0.0.1 taskmanager.local
+```
+
+سپس Apache را در XAMPP راه‌اندازی مجدد کنید. این اسکریپت Apache یا فایل hosts ویندوز را خودکار تغییر نمی‌دهد و با اسکریپت استقرار Linux تفاوت دارد.
