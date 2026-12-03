@@ -27,6 +27,7 @@ class TaskBoard extends Component
     public string $dateFrom = '';
     public string $dateTo = '';
     public string $sortBy = 'latest';
+    public string $sortDirection = 'asc';
     public bool $showCreate = false;
     public bool $showEditTask = false;
     public ?int $activeTaskId = null;
@@ -34,6 +35,7 @@ class TaskBoard extends Component
     public string $title = '';
     public string $description = '';
     public string $priority = 'normal';
+    public string $creationStatus = 'todo';
     public ?string $dueDate = null;
     public ?string $estimatedHours = null;
     public string $assigneeId = '';
@@ -62,6 +64,18 @@ class TaskBoard extends Component
     public function updatedDateTo(): void
     {
         $this->refreshDateFilterValidation();
+    }
+
+    public function sortByColumn(string $column): void
+    {
+        abort_unless(in_array($column, ['status', 'priority', 'assignee', 'due', 'progress'], true), 400);
+
+        if ($this->sortBy === $column) {
+            $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            $this->sortBy = $column;
+            $this->sortDirection = 'asc';
+        }
     }
 
     private function refreshDateFilterValidation(): void
@@ -106,6 +120,7 @@ class TaskBoard extends Component
             'title' => ['required', 'string', 'max:180'],
             'description' => ['nullable', 'string', 'max:1000000'],
             'priority' => ['required', 'in:low,normal,high,urgent'],
+            'creationStatus' => ['required', 'in:todo,needs_development'],
             'dueDate' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
             'estimatedHours' => ['nullable', 'numeric', 'min:0.25', 'max:8760'],
             'assigneeId' => ['nullable', Rule::exists('users', 'id')->where('role', 'developer')],
@@ -180,6 +195,7 @@ class TaskBoard extends Component
             DB::transaction(function () use ($data, $checklistItems, $taskLinks, &$storedImagePaths): void {
                 $task = Task::create([
                     'title' => $data['title'], 'description' => $data['description'] ?? null,
+                    'status' => $data['creationStatus'],
                     'priority' => $data['priority'], 'due_date' => $data['dueDate'] ?? null,
                     'estimated_hours' => $data['estimatedHours'] ?? null,
                     'created_by' => auth()->id(), 'assignee_id' => $data['assigneeId'] ?: null,
@@ -203,7 +219,7 @@ class TaskBoard extends Component
                     ]);
                 }
 
-                $task->updates()->create(['user_id' => auth()->id(), 'to_status' => 'todo', 'message' => 'تسک ایجاد شد.']);
+                $task->updates()->create(['user_id' => auth()->id(), 'to_status' => $data['creationStatus'], 'message' => 'تسک ایجاد شد.']);
             });
         } catch (Throwable $exception) {
             if ($storedImagePaths !== []) {
@@ -218,6 +234,7 @@ class TaskBoard extends Component
 
         $this->reset(['title', 'description', 'dueDate', 'estimatedHours', 'checklistText', 'linksText', 'images', 'assigneeId']);
         $this->priority = 'normal';
+        $this->creationStatus = 'todo';
         $this->showCreate = false;
         session()->flash('notice', 'تسک با موفقیت ثبت شد.');
     }
@@ -226,7 +243,7 @@ class TaskBoard extends Component
     {
         abort_unless(auth()->user()->role === 'employer', 403);
 
-        $task = Task::with(['checklist', 'attachments'])->findOrFail($id);
+        $task = $this->visibleTasks(Task::with(['checklist', 'attachments']))->findOrFail($id);
         abort_unless($task->status !== 'accepted', 403);
 
         $this->editingTaskId = $task->id;
@@ -308,7 +325,7 @@ class TaskBoard extends Component
 
         $taskId = $this->editingTaskId;
         $dueDate = $data['editDueDate'] ?: null;
-        $task = Task::findOrFail($taskId);
+        $task = $this->visibleTasks(Task::query())->findOrFail($taskId);
         abort_unless($task->status !== 'accepted', 403);
         $currentDueDate = $task->due_date?->format('Y-m-d');
 
@@ -335,7 +352,7 @@ class TaskBoard extends Component
                 $taskLinks,
                 &$storedImagePaths,
             ): string {
-                $task = Task::with(['checklist', 'attachments'])->lockForUpdate()->findOrFail($taskId);
+                $task = $this->visibleTasks(Task::with(['checklist', 'attachments']))->lockForUpdate()->findOrFail($taskId);
 
                 if ($task->status === 'accepted') {
                     return 'closed';
@@ -543,7 +560,7 @@ class TaskBoard extends Component
 
         $claimed = DB::transaction(function () use ($id, $user): bool {
             $task = Task::query()->lockForUpdate()->findOrFail($id);
-            if ($task->assignee_id !== null || $task->status === 'accepted') {
+            if ($task->assignee_id !== null || ! in_array($task->status, ['todo', 'needs_development'], true)) {
                 return false;
             }
 
@@ -700,7 +717,7 @@ class TaskBoard extends Component
     public function acceptTask(int $id): void
     {
         abort_unless(auth()->user()->role === 'employer', 403);
-        $task = Task::findOrFail($id);
+        $task = $this->visibleTasks(Task::query())->findOrFail($id);
         abort_unless($task->status === 'done', 403);
 
         $task->update(['status' => 'accepted']);
@@ -728,7 +745,7 @@ class TaskBoard extends Component
     public function copyEmployerPrompt(int $id): void
     {
         abort_unless(auth()->user()->role === 'employer', 403);
-        $task = Task::with(['checklist', 'attachments', 'updates.user'])->findOrFail($id);
+        $task = $this->visibleTasks(Task::with(['checklist', 'attachments', 'updates.user']))->findOrFail($id);
         abort_unless(in_array($task->status, ['done', 'accepted'], true), 403);
         $prompt = $this->taskPromptHeader($task)."\n\nنقش تو: بازبین مستقل تحویل هستی. بررسی کن آیا برنامه‌نویس درخواست کارفرما را کامل و درست انجام داده است یا نه. ادعای انجام کار به‌تنهایی مدرک محسوب نمی‌شود. هر مورد را با شواهد قابل مشاهده از صفحه، فایل، کد یا نتیجه اجرا تطبیق بده؛ اگر دسترسی یا مدرک کافی نیست، آن مورد را «قابل بررسی نیست» علامت بزن و حدس نزن.\n\n";
         $prompt .= $this->taskPromptRequirements($task);
@@ -761,11 +778,14 @@ class TaskBoard extends Component
     {
         $data = $this->validate([
             'message' => ['required', 'string', 'max:3000'],
-            'nextStatus' => ['required', 'in:todo,in_progress,review,done,blocked'],
+            'nextStatus' => ['required', 'in:todo,in_progress,review,done,blocked,needs_employer_edit,needs_development,needs_task_review'],
             'updateImages' => ['nullable', 'array', 'max:8'],
             'updateImages.*' => ['image', 'max:5120'],
         ]);
-        $task = Task::findOrFail($this->activeTaskId);
+        $task = $this->visibleTasks(Task::query())->findOrFail($this->activeTaskId);
+        if (auth()->user()->role === 'developer') {
+            abort_unless(in_array($this->nextStatus, ['in_progress', 'review', 'done', 'needs_employer_edit', 'needs_task_review'], true), 403);
+        }
         $this->authorizeDeveloperAssignment($task);
         abort_unless($task->status !== 'accepted', 403);
         abort_unless(auth()->user()->role !== 'developer' || ! $task->hasPendingRevision(), 403);
@@ -793,7 +813,7 @@ class TaskBoard extends Component
 
     public function toggleChecklist(int $id): void
     {
-        $task = Task::findOrFail($this->activeTaskId);
+        $task = $this->visibleTasks(Task::query())->findOrFail($this->activeTaskId);
         $this->authorizeDeveloperAssignment($task);
         abort_unless($task->status !== 'accepted', 403);
         abort_unless(auth()->user()->role !== 'developer' || ! $task->hasPendingRevision(), 403);
@@ -818,9 +838,11 @@ class TaskBoard extends Component
             $query->where(function (Builder $scope) use ($user): void {
                 $scope->where('assignee_id', $user->id)
                     ->orWhere(function (Builder $open) {
-                        $open->whereNull('assignee_id')->where('status', '!=', 'accepted');
+                        $open->whereNull('assignee_id')->whereIn('status', ['todo', 'needs_development']);
                     });
             });
+        } elseif ($user->role === 'employer') {
+            $query->where('created_by', $user->id);
         }
 
         return $query;
@@ -846,7 +868,10 @@ class TaskBoard extends Component
             ->when($this->dateFiltersAreValid() && $this->dateTo !== '', fn (Builder $q) => $q->whereDate('due_date', '<=', $this->dateTo));
         $query = match ($this->sortBy) {
             'oldest' => $query->oldest(), 'due' => $query->orderByRaw('due_date is null')->orderBy('due_date'),
-            'priority' => $query->orderByRaw("case priority when 'urgent' then 1 when 'high' then 2 when 'normal' then 3 else 4 end"),
+            'priority' => $query->orderByRaw("case priority when 'urgent' then 1 when 'high' then 2 when 'normal' then 3 else 4 end {$this->sortDirection}"),
+            'status' => $query->orderByRaw("case status when 'needs_development' then 1 when 'todo' then 2 when 'in_progress' then 3 when 'needs_task_review' then 4 when 'review' then 5 when 'needs_employer_edit' then 6 when 'done' then 7 when 'accepted' then 8 when 'blocked' then 9 else 10 end {$this->sortDirection}"),
+            'assignee' => $query->orderByRaw("(select name from users where users.id = tasks.assignee_id) {$this->sortDirection}"),
+            'progress' => $query->orderByRaw("case when (select count(*) from task_checklists where task_checklists.task_id = tasks.id and task_checklists.is_active = 1) = 0 then case when status in ('done','accepted') then 100 else 0 end else (select count(*) from task_checklists where task_checklists.task_id = tasks.id and task_checklists.is_active = 1 and task_checklists.is_done = 1) * 100 / (select count(*) from task_checklists where task_checklists.task_id = tasks.id and task_checklists.is_active = 1) end {$this->sortDirection}"),
             default => $query->latest(),
         };
         $tasks = $query->paginate(10);
